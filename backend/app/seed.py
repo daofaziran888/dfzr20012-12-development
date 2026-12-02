@@ -29,7 +29,40 @@ SEED_ROWS: dict[str, list[dict[str, Any]]] = {
             "登记编号": "CONT-0003", "负责人": "王法务",
             "生效版本": "v2.0", "备注说明": "已确认并完成审批",
         },
+        {
+            "id": 4, "status": "已确认", "pending": False, "abnormal": False,
+            "合同名称": "系统集成服务合同",
+            "签约主体": "杭州云启信息技术有限公司",
+            "合同金额": 980000.0, "签署日期": "2026-10-10",
+            "登记编号": "CONT-0004", "负责人": "周主审",
+            "生效版本": "v1.0",
+            "备注说明": "三章结构：第一章可独立复核，第二章引用正在更正的第三章",
+            "_versions": {
+                "v1.0": {
+                    "chapters": [
+                        {"order": 1, "title": "第一章 保密义务", "clauses": [
+                            {"seq": "1.1", "title": "保密范围", "state": "正常", "depends_on": [],
+                             "text": "乙方应对履行本合同过程中知悉的甲方商业秘密承担无限期保密义务，保密信息包括甲方一切经营与技术信息。"},
+                        ]},
+                        {"order": 2, "title": "第二章 知识产权", "clauses": [
+                            {"seq": "2.1", "title": "成果归属", "state": "正常", "depends_on": ["3.1"],
+                             "text": "项目成果的知识产权归属尚未明确约定，具体范围以第三章术语定义中「项目成果」的解释为准。"},
+                        ]},
+                        {"order": 3, "title": "第三章 术语定义", "clauses": [
+                            {"seq": "3.1", "title": "项目成果定义", "state": "更正中", "depends_on": [], "text": "",
+                             "correction": {
+                                 "text": "「项目成果」指乙方依据本合同交付的软件系统、接口文档及配套技术资料。",
+                                 "target_version": "v1.1",
+                             }},
+                        ]},
+                    ],
+                },
+            },
+        },
     ],
+    "evidence_view": [],
+    "review_task": [],
+    "dispatch": [],
     "clause_scanner": [
         {
             "id": 1, "status": "待确认", "pending": True, "abnormal": True,

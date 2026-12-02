@@ -38,11 +38,18 @@ export async function runAction(
   key: string,
   id: number,
   action: string,
+  remark?: string,
 ): Promise<ActionResult> {
   const response = await request(`/api/${key}/${id}/actions`, {
     method: 'POST',
-    body: JSON.stringify({ action }),
+    body: JSON.stringify(remark ? { action, remark } : { action }),
   })
+  return await response.json()
+}
+
+export async function getEntry(key: string, id: number): Promise<EntryRow> {
+  const response = await request(`/api/${key}/${id}`)
+  if (!response.ok) throw new Error('业务详情读取失败')
   return await response.json()
 }
 

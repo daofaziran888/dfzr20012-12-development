@@ -201,6 +201,92 @@ h2 {
   outline: 3px solid #ab6e29;
   outline-offset: 3px;
 }
+/* 证据视图与派发回执 */
+.success-text { color: #1a7f37; }
+.evidence-card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-bottom: 14px;
+}
+.evidence-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.tag {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 12px;
+  color: var(--muted);
+  background: #f6f8f5;
+}
+.tag.category { color: #175849; border-color: #9eafa4; font-weight: 600; }
+.tag.dep { color: #8a5a18; border-color: #d9c08a; }
+.tag.missing-tag, .missing-tag { color: #b42318; border-color: #e4b7b2; }
+.seq-input {
+  font: inherit;
+  border: 1px solid #9eafa4;
+  border-radius: 6px;
+  padding: 8px;
+  min-width: 260px;
+}
+.chapter-list { margin-top: 10px; }
+.chapter { border-top: 1px solid var(--border); padding: 8px 0; }
+.chapter-title { font-size: 15px; margin: 6px 0; }
+.clause { margin: 4px 0; }
+.clause-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  border: 1px solid var(--border);
+  background: #fbfdfb;
+  border-radius: 8px;
+  padding: 8px 10px;
+  cursor: pointer;
+  font: inherit;
+}
+.clause-head:disabled { cursor: not-allowed; background: #f6f2f0; }
+.clause.missing .clause-head { border-style: dashed; }
+.clause-seq { font-weight: 700; color: #175849; }
+.clause-name { font-weight: 600; }
+.clause-body {
+  border: 1px solid var(--border);
+  border-top: 0;
+  border-radius: 0 0 8px 8px;
+  padding: 10px 12px;
+  background: #fff;
+}
+.clause-original {
+  margin: 0 0 8px;
+  padding: 8px 10px;
+  background: #f6f8f5;
+  border-left: 3px solid #708c70;
+  line-height: 1.7;
+}
+.clause-meta { display: flex; gap: 8px 16px; flex-wrap: wrap; margin: 0; }
+.clause-meta dt { color: var(--muted); font-size: 12px; }
+.clause-meta dd { margin: 0 12px 0 0; font-size: 13px; }
+.receipt-detail { margin-top: 10px; }
+.block-log { margin: 0; padding-left: 16px; font-size: 12px; }
+.block-log li { margin-bottom: 4px; }
+.log-time { color: var(--muted); margin-right: 6px; font-family: monospace; }
+.missing-panel {
+  margin-top: 10px;
+  border: 1px dashed #e4b7b2;
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: #fdf7f6;
+}
+.missing-line { margin: 4px 0; font-size: 13px; }
 @media (max-width: 720px) {
   .app-shell {
     display: block;

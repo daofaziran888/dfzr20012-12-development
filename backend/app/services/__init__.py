@@ -20,6 +20,9 @@ from app.services.dispute import DisputeService
 from app.services.statistics import StatisticsService
 from app.services.external_opinion import ExternalOpinionService
 from app.services.knowledge import KnowledgeService
+from app.services.evidence_view import EvidenceViewService
+from app.services.review_task import ReviewTaskService
+from app.services.dispatch import DispatchService
 
 SERVICES: dict[str, BaseModuleService] = {
     "contract": ContractService(),
@@ -40,6 +43,9 @@ SERVICES: dict[str, BaseModuleService] = {
     "statistics": StatisticsService(),
     "external_opinion": ExternalOpinionService(),
     "knowledge": KnowledgeService(),
+    "evidence_view": EvidenceViewService(),
+    "review_task": ReviewTaskService(),
+    "dispatch": DispatchService(),
 }
 
 

@@ -1,6 +1,8 @@
-"""合同登记领域服务：支持基于模板创建、与条款扫描和版本比对联动。"""
+"""合同登记领域服务：支持基于模板创建、生成证据视图、完成段落更正，与条款扫描和版本比对联动。"""
 from __future__ import annotations
 
+import copy
+import re
 from typing import Any
 
 from app.services.base import BaseModuleService
@@ -66,3 +68,95 @@ class ContractService(BaseModuleService):
              "version": row.get("生效版本", ""), "date": row.get("签署日期", "")}
             for row in rows if row.get("status") == "已确认"
         ]
+
+    # ---------- 证据视图入口 ----------
+
+    def run_action(self, entry_id: int, action: str, remark: str | None = None) -> tuple[dict[str, Any] | None, str]:
+        if action == "生成证据视图":
+            return self._generate_evidence_view(entry_id)
+        if action == "完成更正":
+            return self._complete_corrections(entry_id)
+        return super().run_action(entry_id, action, remark)
+
+    def _generate_evidence_view(self, entry_id: int) -> tuple[dict[str, Any] | None, str]:
+        """按合同条款生成审查证据视图；同一版本只保留一份有效视图。"""
+        contract = store.find(self.MODULE, entry_id)
+        if contract is None:
+            return None, f"{self.ENTITY} {entry_id} 不存在或已归档"
+        from app.services.evidence_view import EvidenceViewService
+        svc = EvidenceViewService()
+        version = str(contract.get("生效版本", ""))
+        existing = svc.find_active_view(contract["id"], version)
+        if existing is not None:
+            return contract, (
+                f"当前版本{version}已存在证据视图{existing.get('登记编号', '')}，无需重复生成"
+            )
+        entry, missing = svc.create_entry({"所属合同": contract.get("合同名称", "")})
+        if entry is None:
+            return None, "；".join(missing) or "生成证据视图失败"
+        return store.find(self.MODULE, entry_id), (
+            f"已生成证据视图{entry.get('登记编号', '')}（{entry.get('备注说明', '')}），"
+            "请到证据视图模块核对并提交派发"
+        )
+
+    # ---------- 段落更正 ----------
+
+    def _complete_corrections(self, entry_id: int) -> tuple[dict[str, Any] | None, str]:
+        """补齐正在更正的段落：生成新版本快照，并解除依赖段落的任务阻断。"""
+        with store.edit(self.MODULE):
+            contract = store.find(self.MODULE, entry_id)
+            if contract is None:
+                return None, f"{self.ENTITY} {entry_id} 不存在或已归档"
+            versions = contract.get("_versions") or {}
+            current = str(contract.get("生效版本", ""))
+            snapshot = versions.get(current)
+            if snapshot is None:
+                return None, "合同没有可回查的版本内容，无法完成更正"
+            new_snapshot = copy.deepcopy(snapshot)
+            corrected: list[str] = []
+            target_version = ""
+            for chapter in new_snapshot.get("chapters", []):
+                for clause in chapter.get("clauses", []):
+                    correction = clause.get("correction")
+                    if clause.get("state") == "更正中" and correction:
+                        clause["text"] = correction.get("text", "")
+                        clause["state"] = "正常"
+                        target_version = correction.get("target_version") or target_version
+                        del clause["correction"]
+                        corrected.append(str(clause.get("seq", "")))
+            if not corrected:
+                return None, "没有正在更正的段落"
+            new_version = target_version or self._next_version(current)
+            versions[new_version] = new_snapshot
+            contract["生效版本"] = new_version
+            note = str(contract.get("备注说明", ""))
+            contract["备注说明"] = f"{note}；{new_version}补齐段落§{'、§'.join(corrected)}"
+            contract_id = contract["id"]
+
+        # 解除因缺件被阻断的复核任务，并同步风险条目处置状态
+        from app.services.review_task import ReviewTaskService
+        unblocked = ReviewTaskService().reevaluate_for_contract(contract_id, new_version)
+        if unblocked:
+            with store.edit("risk_entry"):
+                risk_rows = store.rows("risk_entry")
+                for task in unblocked:
+                    entry = next((r for r in risk_rows if r.get("_task_id") == task.get("id")), None)
+                    if entry is not None and entry.get("处置状态") == "阻断中":
+                        entry["处置状态"] = "待领取"
+                        entry["备注说明"] = (
+                            f"{entry.get('备注说明', '')}\n阻断已解除（{new_version}），可领取"
+                        )
+        message = (
+            f"已完成更正{len(corrected)}段（§{'、§'.join(corrected)}），"
+            f"生效版本{current}→{new_version}"
+        )
+        if unblocked:
+            message += f"；解除阻断任务{len(unblocked)}项"
+        return store.find(self.MODULE, entry_id), message
+
+    @staticmethod
+    def _next_version(current: str) -> str:
+        match = re.fullmatch(r"v(\d+)\.(\d+)", current or "")
+        if match:
+            return f"v{match.group(1)}.{int(match.group(2)) + 1}"
+        return f"{current or 'v1.0'}-rev1"

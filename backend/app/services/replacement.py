@@ -17,10 +17,10 @@ class ReplacementService(BaseModuleService):
     ACTION_RULES = {"采纳建议": "已确认", "提交确认": "待确认", "撤回记录": "已撤回"}
     NEGATIVE_ACTIONS = ["撤回记录"]
 
-    def run_action(self, entry_id: int, action: str) -> tuple[dict[str, Any] | None, str]:
+    def run_action(self, entry_id: int, action: str, remark: str | None = None) -> tuple[dict[str, Any] | None, str]:
         """采纳建议后自动创建审批节点。"""
         with store.edit(self.MODULE):
-            entry, msg = super()._run_action(entry_id, action)
+            entry, msg = super()._run_action(entry_id, action, remark)
         # 在 edit 上下文外创建跨模块记录
         if entry and action == "采纳建议":
             self._create_approval_node(entry)
